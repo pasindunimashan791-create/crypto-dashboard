@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Crypto Pro Dashboard | Full Edition</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0f1a">
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#0b0f1a;
+color:white;
+text-align:center;
+}
+
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:15px;
+background:#0f172a;
+border-bottom:1px solid #1f2937;
+position:sticky;
+top:0;
+}
+
+.logo{color:#f7931a;font-weight:bold;}
+
+nav a{
+color:white;
+margin-left:10px;
+text-decoration:none;
+font-size:13px;
+}
+
+.card{
+background:#111827;
+border:1px solid #1f2937;
+margin:15px auto;
+padding:15px;
+width:85%;
+border-radius:12px;
+}
+
+input{
+padding:8px;
+margin:5px;
+width:80%;
+border-radius:6px;
+border:1px solid #1f2937;
+background:#0b1220;
+color:white;
+}
+
+button{
+padding:8px 14px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.binance{background:#f7931a;}
+.bybit{background:#00ffcc;}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+padding:10px;
+border-bottom:1px solid #1f2937;
+text-align:left;
+}
+
+th{color:#00ffcc;}
+
+footer{
+font-size:12px;
+color:#666;
+margin:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+<div class="logo">₿ Crypto Pro</div>
+
+<nav>
+<a href="#market">Market</a>
+<a href="#tools">Tools</a>
+<a href="#earn">Earn</a>
+</nav>
+</header>
+
+<h2>Live Crypto Dashboard</h2>
+
+<!-- HALVING -->
+<div class="card">
+<h3>⏳ Bitcoin Halving Countdown</h3>
+<div id="countdown" style="font-size:26px;color:#00ffcc;">Loading...</div>
+</div>
+
+<!-- MARKET -->
+<section id="market">
+
+<div class="card">
+<h3>📊 Live Market</h3>
+
+<table>
+<tr><th>Coin</th><th>Price</th></tr>
+
+<tr><td>BTC</td><td id="btc">--</td></tr>
+<tr><td>ETH</td><td id="eth">--</td></tr>
+<tr><td>SOL</td><td id="sol">--</td></tr>
+<tr><td>XRP</td><td id="xrp">--</td></tr>
+<tr><td>BNB</td><td id="bnb">--</td></tr>
+<tr><td>DOGE</td><td id="doge">--</td></tr>
+
+</table>
+
+</div>
+
+<!-- MOVERS -->
+<div class="card">
+<h3>📈 Market Movers (24h)</h3>
+
+<table>
+<tr><th>Coin</th><th>Price</th><th>Change %</th></tr>
+
+<tr><td>BTC</td><td id="btc2">--</td><td id="btcChange">--</td></tr>
+<tr><td>ETH</td><td id="eth2">--</td><td id="ethChange">--</td></tr>
+<tr><td>SOL</td><td id="sol2">--</td><td id="solChange">--</td></tr>
+
+</table>
+</div>
+
+</section>
+
+<!-- TOOLS -->
+<section id="tools">
+
+<div class="card">
+
+<h3>🧮 Profit Calculator</h3>
+
+<input id="buy" placeholder="Buy Price">
+<input id="sell" placeholder="Sell Price">
+<input id="amount" placeholder="Amount">
+
+<br>
+<button class="binance" onclick="calcProfit()">Calc</button>
+<h3 id="result">--</h3>
+
+<hr>
+
+<h3>📊 DCA Calculator</h3>
+
+<input id="dca_amount" placeholder="Total $">
+<input id="dca_price" placeholder="Buy Price">
+
+<br>
+<button class="bybit" onclick="calcDCA()">Calc</button>
+<h3 id="dca_result">--</h3>
+
+<hr>
+
+<h3>💼 Portfolio</h3>
+
+<input id="coinName" placeholder="Coin">
+<input id="coinAmount" placeholder="Amount">
+
+<br>
+<button class="binance" onclick="addCoin()">Add</button>
+
+<div id="portfolioList" style="text-align:left;color:#aaa;"></div>
+
+<hr>
+
+<h3>🔔 Price Alert (BTC)</h3>
+
+<input id="alertPrice" placeholder="Target BTC Price">
+<br>
+<button class="binance" onclick="setAlert()">Set Alert</button>
+<h4 id="alertStatus">No alert</h4>
+
+</div>
+
+</section>
+
+<!-- EARN -->
+<section id="earn">
+
+<div class="card">
+
+<h3>💰 Start Earning</h3>
+
+<a href="https://www.binance.com" target="_blank">
+<button class="binance">🚀 Binance</button>
+</a>
+
+<a href="https://www.bybit.com" target="_blank">
+<button class="bybit">⚡ Bybit</button>
+</a>
+
+<hr>
+
+<div style="height:120px;background:#0b1220;border:1px dashed #1f2937;
+display:flex;align-items:center;justify-content:center;color:#666;">
+Ad Space
+</div>
+
+</div>
+
+</section>
+
+<footer>
+Crypto Pro Dashboard • Final Build
+</footer>
+
+<script>
+
+/// PWA
+if("serviceWorker" in navigator){
+navigator.serviceWorker.register("sw.js");
+}
+
+/// HALVING
+const target=new Date("2028-04-10T00:00:00").getTime();
+
+setInterval(()=>{
+let now=Date.now();
+let diff=target-now;
+
+let d=Math.floor(diff/86400000);
+let h=Math.floor(diff%86400000/3600000);
+let m=Math.floor(diff%3600000/60000);
+let s=Math.floor(diff%60000/1000);
+
+countdown.innerText=`${d}d ${h}h ${m}m ${s}s`;
+},1000);
+
+/// MARKET
+let alertTarget=null;
+
+async function getData(){
+try{
+
+const res=await fetch("https://api.binance.com/api/v3/ticker/24hr");
+const data=await res.json();
+
+function p(sym){
+let c=data.find(x=>x.symbol===sym);
+return c?parseFloat(c.lastPrice).toFixed(2):"--";
+}
+
+function ch(sym){
+let c=data.find(x=>x.symbol===sym);
+return c?parseFloat(c.priceChangePercent).toFixed(2)+"%":"--";
+}
+
+// prices
+btc.innerText=p("BTCUSDT");
+eth.innerText=p("ETHUSDT");
+sol.innerText=p("SOLUSDT");
+xrp.innerText=p("XRPUSDT");
+bnb.innerText=p("BNBUSDT");
+doge.innerText=p("DOGEUSDT");
+
+// movers
+btc2.innerText=p("BTCUSDT");
+eth2.innerText=p("ETHUSDT");
+sol2.innerText=p("SOLUSDT");
+
+btcChange.innerText=ch("BTCUSDT");
+ethChange.innerText=ch("ETHUSDT");
+solChange.innerText=ch("SOLUSDT");
+
+// alert check
+let btcPrice=parseFloat(p("BTCUSDT"));
+if(alertTarget && btcPrice>=alertTarget){
+alert("🚨 BTC HIT: "+btcPrice);
+alertStatus.innerText="TRIGGERED 🚨";
+alertTarget=null;
+}
+
+}catch(e){}
+}
+
+getData();
+setInterval(getData,5000);
+
+/// ALERT
+function setAlert(){
+alertTarget=parseFloat(alertPrice.value);
+alertStatus.innerText="Alert set at "+alertTarget;
+}
+
+/// PROFIT
+function calcProfit(){
+result.innerText="Profit: $"+((+sell.value-+buy.value)*+amount.value).toFixed(2);
+}
+
+/// DCA
+function calcDCA(){
+dca_result.innerText="Coins: "+(+dca_amount.value/+dca_price.value).toFixed(6);
+}
+
+/// PORTFOLIO
+let p=JSON.parse(localStorage.getItem("p"))||[];
+
+function show(){
+portfolioList.innerHTML=p.map((x,i)=>
+`<p>${x.n} - ${x.a} <button onclick="del(${i})">X</button></p>`
+).join("")||"Empty";
+localStorage.setItem("p",JSON.stringify(p));
+}
+
+function addCoin(){
+p.push({n:coinName.value,a:coinAmount.value});
+show();
+}
+
+function del(i){
+p.splice(i,1);
+show();
+}
+
+show();
+
+</script>
+
+</body>
+</html>
